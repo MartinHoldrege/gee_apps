@@ -121,7 +121,7 @@ var colsClimAdap = [
   '#EECFA1'  // 8
 ];
 
-visD.clim_adap = {min: 1, max: 8, palette: colsClimAdap};
+visD.clim_adap_category = {min: 1, max: 8, palette: colsClimAdap};
 exports.visD = visD; 
 
 // legends ---------------------------------------------------------------------------------
