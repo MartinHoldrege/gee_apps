@@ -90,6 +90,38 @@ var detLink = ui.Label({
     style: f.updateDict(styleUrl, 'margin', marginNoT)
   });
 
+// conceptual figure add in
+
+// ---- High-res image (already defined) ----
+var logo = ee.Image('projects/ee-martinholdrege/assets/misc/pjcom/clim_adap_concept_figure_no_scenarios')
+  .visualize({bands:['b1','b2','b3'], min:0, max:255});
+
+// Ask for a large thumbnail (sharp text)
+var thumb = ui.Thumbnail({
+  image: logo,
+  params: {
+    // Use one dimension to preserve aspect ratio automatically (EE keeps ratio)
+    dimensions: '1800x1750',    // 
+    format: 'png'
+  },
+  // The widget itself can be larger than the container; we'll scroll the container.
+  style: {padding: '0'} 
+});
+
+// Scrollable container with fixed viewport
+var imgContainer = ui.Panel(
+  [thumb],
+  null,
+  {
+    width:  '465px',    // viewport width in the description column
+    height: '450px',    // viewport height
+    // If you want a visible border to cue users they can scroll:
+    border: '1px solid #ccc',
+    margin: '8px 0 0 0'
+  }
+);
+
+
 
 // how to use
 var howTo = "Separate layers can be selected on both sides of the slider to allow" + 
@@ -155,6 +187,11 @@ var description = ui.Panel([
   par3a, remLink, 
   par4, detLink,
   ui.Label({
+    value: 'Framework',
+    style: styleHeader
+  }), 
+  imgContainer,
+  ui.Label({
     value:'How to Use',
     style: styleHeader,
   }),
@@ -185,5 +222,5 @@ var description = ui.Panel([
 exports.panel = panel.add(description);
 
 // testing
-// ui.root.insert(0,panel);
+ui.root.insert(0,panel);
 
