@@ -369,8 +369,8 @@ exports.createBackgroundCheckbox2Maps = function(args) {
   }
 
   // Factories for your two layers (edit names if you like)
-  function makeBackground() { return figF.createBackgroundLayer('white').setName('Background'); }
-  function makeStates()     { return figF.createStatesLayer().setName('States'); }
+  function makeBackground() { return createBackgroundLayer('white').setName('Background'); }
+  function makeStates()     { return createStatesLayer().setName('States'); }
 
   return ui.Checkbox({
     label: 'Add plain background and state outlines',
