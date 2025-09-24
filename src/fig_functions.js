@@ -297,48 +297,109 @@ exports.addLayerBack = function(mapToChange, layer, index, show) {
 // background layers ------------------------------------------------------------------
 
 // layers
-exports.createBackgroundLayer = function(color) {
+var createBackgroundLayer = function(color) {
   var background = ee.Image(0).visualize({palette: [color]});  
   return ui.Map.Layer(background, {}, 'Background', false, 1.0);
 };
+exports.createBackgroundLayer = createBackgroundLayer;
 
-exports.createStatesLayer = function() {
+var createStatesLayer = function() {
   return ui.Map.Layer(figPScd.statesOutline, {color: 'black', lineWidth: 2}, 'State Outlines', false, 1.0);
 };
+exports.createStatesLayer = createStatesLayer;
 
-// Checkbox for toggling the visibility of the background and states outline
-// Checkbox for toggling the visibility of the background and states outline
-// args is a dictionary with mapToChange1, mapToChange2, index1, index2
-// required arguments (style is optionals)
-// mapToChange represent the left and right maps in app with slider
-// and the index represents the index position of background and foreground
-// layers to turn of and on
-// a dict (dictionary containing 'showBackground' item can also be provided)
+
+/**
+ * createBackgroundCheckbox2Maps(args)
+ *
+ * Builds a ui.Checkbox that toggles visibility of a plain background layer
+ * and a states-outline layer in two linked maps (e.g., left and right panels).
+ *
+ * Inputs (args):
+ *   - mapToChange1: ui.Map. First map to control.
+ *   - mapToChange2: ui.Map. Second map to control.
+ *   - index1: Integer. Index at which the plain background layer should live
+ *             (usually 0).
+ *   - index2: Integer. Index at which the states-outline layer should live
+ *             (often 2, but can be 3/4 if extra layers are added).
+ *   - dict:   Object with a 'showBackground' field (optional). This field is
+ *             updated to reflect the checkbox state (true/false).
+ *   - style:  Object (optional). Style properties for the checkbox widget.
+ *
+ * Behavior:
+ *   - Ensures the specified indices exist in both maps. If a slot is missing,
+ *     invisible placeholder layers are added until the index is valid.
+ *   - If the slot is still a placeholder, it is replaced with the appropriate
+ *     background or states layer when toggled.
+ *   - Checking the box makes both layers visible in both maps; unchecking hides them.
+ *
+ * Returns:
+ *   - ui.Checkbox widget to add to a control panel.
+ */
+
 exports.createBackgroundCheckbox2Maps = function(args) {
-    var style = args['style']
-    if (style === undefined || style === null){
-      var style = {fontSize: '12px', width: '150px'};
-    }
-    return ui.Checkbox({
-        label: 'Add plain background and state outlines',
-        value: false,  // Initially unchecked
-        onChange: function(checked) {
-          // if a dictionary containing a showBackground item is provided
-          // update that item to checked
-          if (!(args.dict.showBackground === undefined || args.dict.showBackground === null)) {
-            args.dict.showBackground = checked;
-          }
-          // making plain background and states visible or not
-          // in both the left and right maps
+  var style = args.style || {fontSize: '12px', width: '150px'};
+  var idxBg = args.index1;   // background index (you said always 0)
+  var idxSt = args.index2;   // states index (could be 2, 3, 4, ...)
 
-          changeLayerVisibility(args.mapToChange1, args.index1, checked)
-          changeLayerVisibility(args.mapToChange2, args.index1, checked)
-          changeLayerVisibility(args.mapToChange1, args.index2, checked)
-          changeLayerVisibility(args.mapToChange2, args.index2, checked)
-        },
-        style: style
-    });
+  function placeholder(name) {
+    // invisible no-data layer
+    return ui.Map.Layer(ee.Image(0).selfMask(), {}, name || 'placeholder', false);
+  }
+
+  // Ensure there is a slot at `index`; if it's missing or a placeholder, set a real layer
+  function ensureSlot(map, index, buildLayerFn) {
+    var layers = map.layers();
+    while (layers.length() <= index) {
+      layers.add(placeholder('ph_' + layers.length()));
+    }
+    var lyr = layers.get(index);
+    var isPlaceholder = !lyr || (lyr.getName && String(lyr.getName()).slice(0,3) === 'ph_');
+    if (isPlaceholder && buildLayerFn) {
+      layers.set(index, buildLayerFn());
+    }
+  }
+
+  function setShown(map, index, shown) {
+    var layers = map.layers();
+    if (layers.length() > index) {
+      var lyr = layers.get(index);
+      if (lyr) lyr.setShown(shown);
+    }
+  }
+
+  // Factories for your two layers (edit names if you like)
+  function makeBackground() { return figF.createBackgroundLayer('white').setName('Background'); }
+  function makeStates()     { return figF.createStatesLayer().setName('States'); }
+
+  return ui.Checkbox({
+    label: 'Add plain background and state outlines',
+    value: false,
+    style: style,
+    onChange: function(checked) {
+      if (args.dict && 'showBackground' in args.dict) args.dict.showBackground = checked;
+
+      // LEFT map
+      ensureSlot(args.mapToChange1, idxBg, makeBackground);
+      ensureSlot(args.mapToChange1, idxSt, makeStates);
+      setShown(args.mapToChange1, idxBg, checked);
+      setShown(args.mapToChange1, idxSt, checked);
+
+      // RIGHT map
+      ensureSlot(args.mapToChange2, idxBg, makeBackground);
+      ensureSlot(args.mapToChange2, idxSt, makeStates);
+      setShown(args.mapToChange2, idxBg, checked);
+      setShown(args.mapToChange2, idxSt, checked);
+
+      // (Optional) keep states visually on top without caring about its index:
+      // var L1 = args.mapToChange1.layers(), L2 = args.mapToChange2.layers();
+      // var st1 = L1.get(idxSt), st2 = L2.get(idxSt);
+      // L1.remove(st1); L1.add(st1);
+      // L2.remove(st2); L2.add(st2);
+    }
+  });
 };
+
 
 
 // Function to apply a mask to a given layer index
