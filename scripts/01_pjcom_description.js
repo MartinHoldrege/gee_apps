@@ -194,7 +194,7 @@ var description = ui.Panel([
 insert.mount({
   container: figureSlot,   // where to insert the widgets
   sidebar: panel,           // the sidebar panel whose width we toggle
-  headerText: 'Framework',
+  headerText: 'Climate Adapatation Framework',
   assetId: 'projects/ee-martinholdrege/assets/misc/pjcom/clim_adap_concept_figure_no_scenarios',
   // figure is 3600x3500 so keeping those dimensions
   small: { panelW: panelWidth, imgW: (panelWidth - 50), imgH: (panelWidth -50)*36/35 },
