@@ -100,7 +100,8 @@ var updateRightMap = function(mapToChange) {
 // side is 'Left' or 'Right'
 // updateFun is your existing updateLeftMap / updateRightMap
 // position is 'top-left' or 'top-right'
-var addSelectors = function (mapToChange, side, updateFun, position) {
+// extraWidgets is list of extra widgets that can be added
+var addSelectors = function (mapToChange, side, updateFun, position, extraWidgets) {
 
     var labelVar = ui.Label('Select Variable:', styleDropTitle);
     var labelScen = ui.Label("Select Climate Scenario:", styleDropTitle);
@@ -158,10 +159,14 @@ var addSelectors = function (mapToChange, side, updateFun, position) {
     // Initial legend render (based on initial var selection)
     updateLegendFor(selectD['var' + side]);
     
+      // Build widget list
+    var widgets = [labelVar, labelVar2, selectVar, labelScen, selectScen];
+    if (extraWidgets && extraWidgets.length) widgets = widgets.concat(extraWidgets);
+    widgets.push(legendHolder);
+    
     var controlPanel =
         ui.Panel({
-            widgets: [labelVar, labelVar2, selectVar, labelScen, selectScen,
-            legendHolder],
+            widgets: widgets,
             style: {
                 position: position,
                 padding: '2px',
@@ -184,9 +189,27 @@ leftMap.centerObject(ee.Image(load.path + 'pj_overlay_fullwest_numeric_layers'),
 var rightMap = ui.Map();
 rightMap.setControlVisibility(true);
 
+// background/states outline functionality ----------------------------
+
+
+// 4th layer: Add the states outline layer 
+leftMap.layers().set(indexStates, figF.createStatesLayer()); //  on top of ther layers
+rightMap.layers().set(indexStates, figF.createStatesLayer()); //  on top of ther layers
+
+// create checkboxes --------------------------------------------------
+
+var backgroundCheckbox = figF.createBackgroundCheckbox2Maps({
+  mapToChange1: leftMap,
+  mapToChange2: rightMap,
+  index1: indexBackground,
+  index2: indexStates,
+  dict: selectD
+});
+
+// add selectors ---------------------------------------------------------
 
 // add selectors to the maps
-addSelectors(leftMap, 'Left', updateLeftMap, 'top-left');
+addSelectors(leftMap,  'Left',  updateLeftMap,  'top-left',  [backgroundCheckbox]);
 addSelectors(rightMap, 'Right', updateRightMap, 'top-right');
 
 
@@ -225,22 +248,7 @@ updateRightMap(rightMap);
 
 ui.root.insert(0,descript.panel);
 
-// background/states outline functionality ----------------------------
 
-
-// 4th layer: Add the states outline layer 
-leftMap.layers().set(indexStates, figF.createStatesLayer()); //  on top of ther layers
-rightMap.layers().set(indexStates, figF.createStatesLayer()); //  on top of ther layers
-
-// create checboxes --------------------------------------------------
-
-var backgroundCheckbox = figF.createBackgroundCheckbox2Maps({
-  mapToChange1: leftMap,
-  mapToChange2: rightMap,
-  index1: indexBackground,
-  index2: indexStates,
-  dict: selectD
-});
 
 // add legends --------------------------------------------------------
 // and checkboxes
