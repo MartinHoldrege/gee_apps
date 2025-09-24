@@ -179,9 +179,13 @@ styleLegendTitle) {
   
   var new_panel = existing_panel
   // adding a title
-    .add(ui.Label({
-      value: title,
-      style: styleLegendTitle
+  .add(ui.Label({
+    value: title,
+    style: Object.assign({}, styleLegendTitle, {
+      width: '128px',        // match the thumbnail width
+      whiteSpace: 'pre-wrap',// wrap long text (and honor \n)
+      textAlign: 'center'
+    })
   }))
     .add(panel2)
     .add(thumb);
