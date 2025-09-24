@@ -115,7 +115,7 @@ function makeBivariateLegend(spec) {
   // actual title
   yLabelCol.add(ui.Label(spec.yLabel || '', {
     fontSize: spec.axisFontSize || '11px',
-    textAlign: 'right',
+    textAlign: 'center',
     margin: '0'
   }));
   
