@@ -1,4 +1,5 @@
-// ---------- BIVARIATE LEGEND: REUSABLE COMPONENT ----------
+// function for making a bivariate legend (grid)
+
 // spec = {
 //   title: 'Grazing × Fire (3×3)',
 //   n: 3,
@@ -23,6 +24,34 @@ function makeRow(colorRow) {
   });
 }
 
+/**
+ * makeBivariateLegend(spec)
+ *
+ * Builds a bivariate (matrix-style) legend as a ui.Panel.
+ *
+ * Required inputs in `spec`:
+ *   - n: Integer. Number of rows/columns (size of the grid = nxn).
+ *   - colors: Array of arrays of hex strings. Each inner array is one row
+ *             of colors, ordered bottom → top.
+ *
+ * Optional inputs in `spec`:
+ *   - title: String. Title displayed above the legend.
+ *   - xLabel: String. Title for the x-axis (shown below tick labels).
+ *   - yLabel: String. Title for the y-axis (shown to the left of tick labels).
+ *   - xTicks: Array of strings. Labels for x-axis ticks (left → right).
+ *   - yTicks: Array of strings. Labels for y-axis ticks (bottom → top).
+ *   - cellSize: Integer (px). Size of each square in the grid. Default = 22.
+ *   - xOffset: Integer (px). Extra horizontal spacing to align x-axis labels
+ *              under the grid. Default = 8.
+ *   - yTickWidth: Integer (px). Fixed width for the y-axis tick column.
+ *                 If not provided, width is estimated from label length.
+ *   - yTitleWidth: Integer (px). Space reserved for the y-axis title. Default = 40.
+ *   - axisFontSize: String. Font size for axis titles (e.g. '11px').
+ *   - tickFontSize: String. Font size for tick labels (e.g. '10px').
+ *
+ * Returns:
+ *   - ui.Panel containing the complete legend (grid, tick labels, axis titles).
+ */
 function makeBivariateLegend(spec) {
   var n = spec.n;
   var cellSize = spec.cellSize || 22;        // bigger cells so labels don’t clip
@@ -110,7 +139,9 @@ function makeBivariateLegend(spec) {
   return wrap;
 }
 
+exports.makeBivariateLegend = makeBivariateLegend;
 
+if(false) {
 // ---------- EXAMPLE LEGEND SPECS ----------
 var legends = {
   'Grazing × Fire (3×3)': function() {
@@ -124,7 +155,7 @@ var legends = {
         ['#be64ac','#8c62aa','#3b528b']
       ],
       xLabel: 'Grazing →',
-      yLabel: 'Fire ↑',
+      yLabel: 'Longer title ↑',
       xTicks: ['Low','Med','High'],
       yTicks: ['Low','Med','High']
     });
@@ -150,34 +181,29 @@ var legends = {
 
 // ---------- UI: TWO SELECTORS, TWO LEGEND PANELS ----------
 var leftSelect  = ui.Select({items: Object.keys(legends), value: 'Grazing × Fire (3×3)', style: {width: '240px'}});
-var rightSelect = ui.Select({items: Object.keys(legends), value: 'Climate × Drought (4×4)', style: {width: '240px'}});
 
 var leftLegendPanel  = ui.Panel({style: {margin: '8px 0'}});
-var rightLegendPanel = ui.Panel({style: {margin: '8px 0'}});
+
 
 function updateLeft() {
   leftLegendPanel.clear();
   leftLegendPanel.add(legends[leftSelect.getValue()]());
 }
-function updateRight() {
-  rightLegendPanel.clear();
-  rightLegendPanel.add(legends[rightSelect.getValue()]());
-}
+
 
 leftSelect.onChange(updateLeft);
-rightSelect.onChange(updateRight);
+
 
 // Initial render
 updateLeft();
-updateRight();
+
 
 // Layout
 var leftCol = ui.Panel([ui.Label('Left layer legend', {fontWeight:'bold'}), leftSelect, leftLegendPanel],
                        ui.Panel.Layout.flow('vertical'), {width: '280px'});
-var rightCol = ui.Panel([ui.Label('Right layer legend', {fontWeight:'bold'}), rightSelect, rightLegendPanel],
-                        ui.Panel.Layout.flow('vertical'), {width: '280px'});
-var controlBar = ui.Panel([leftCol, rightCol], ui.Panel.Layout.flow('horizontal'));
+var controlBar = ui.Panel([leftCol], ui.Panel.Layout.flow('horizontal'));
 ui.root.insert(0, controlBar);
 
 // (Optional) Map positioning
 Map.setControlVisibility({all: true});
+}
