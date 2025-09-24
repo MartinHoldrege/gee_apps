@@ -5,6 +5,7 @@
 // dependencies -----------------------------------------------------------------------------
 
 var f = require("users/MartinHoldrege/gee_apps:src/general_functions.js");
+var insert = require('users/MartinHoldrege/gee_apps:src/insert_figure.js');
 
 ///////////////////////////////////////////////////////////////
 //      Set up panels and for Description            //
@@ -38,9 +39,11 @@ var styleUrl = {
 var title = ui.Label('All of this is place-holder text', {fontSize: '18px', fontWeight: 'bold', color: '4A997E'});
 
 // Create a panel to hold text
+var panelWidth = 250; // also used for setting the dimensions of the inset image
+var panelWidthLarge = 700 // panel width when expand to view inset image
 var panel = ui.Panel({
   widgets:[title],//Adds header and text
-  style:{width: '250px',position:'middle-left'}});
+  style:{width: panelWidth.toFixed(0) + 'px',position:'middle-left'}});
 
 
 // text for the main panel
@@ -89,37 +92,6 @@ var detLink = ui.Label({
     targetUrl: 'https://sites.google.com/view/dryland-ecohydrology-team/home',
     style: f.updateDict(styleUrl, 'margin', marginNoT)
   });
-
-// conceptual figure add in
-
-// ---- High-res image (already defined) ----
-var logo = ee.Image('projects/ee-martinholdrege/assets/misc/pjcom/clim_adap_concept_figure_no_scenarios')
-  .visualize({bands:['b1','b2','b3'], min:0, max:255});
-
-// Ask for a large thumbnail (sharp text)
-var thumb = ui.Thumbnail({
-  image: logo,
-  params: {
-    // Use one dimension to preserve aspect ratio automatically (EE keeps ratio)
-    dimensions: '1800x1750',    // 
-    format: 'png'
-  },
-  // The widget itself can be larger than the container; we'll scroll the container.
-  style: {padding: '0'} 
-});
-
-// Scrollable container with fixed viewport
-var imgContainer = ui.Panel(
-  [thumb],
-  null,
-  {
-    width:  '465px',    // viewport width in the description column
-    height: '450px',    // viewport height
-    // If you want a visible border to cue users they can scroll:
-    border: '1px solid #ccc',
-    margin: '8px 0 0 0'
-  }
-);
 
 
 
@@ -174,6 +146,10 @@ var bulletsPanel = ui.Panel({
   layout: ui.Panel.Layout.Flow('vertical')
 });
 
+// Make a slot where the figure should go
+var figureSlot = ui.Panel();  // empty container
+
+
 var description = ui.Panel([
   ui.Label({
     value:'Description',
@@ -186,11 +162,7 @@ var description = ui.Panel([
   par2a, par2b,
   par3a, remLink, 
   par4, detLink,
-  ui.Label({
-    value: 'Framework',
-    style: styleHeader
-  }), 
-  imgContainer,
+  figureSlot,
   ui.Label({
     value:'How to Use',
     style: styleHeader,
@@ -219,8 +191,20 @@ var description = ui.Panel([
   }),
 ]);
 
+insert.mount({
+  container: figureSlot,   // where to insert the widgets
+  sidebar: panel,           // the sidebar panel whose width we toggle
+  headerText: 'Framework',
+  assetId: 'projects/ee-martinholdrege/assets/misc/pjcom/clim_adap_concept_figure_no_scenarios',
+  // figure is 3600x3500 so keeping those dimensions
+  small: { panelW: panelWidth, imgW: (panelWidth - 50), imgH: (panelWidth -50)*36/35 },
+  large: { panelW: panelWidthLarge, imgW: (panelWidthLarge - 50), imgH: (panelWidthLarge -50)*36/35 },
+  headerStyle: styleHeader, // reuse your styles
+  linkStyle: styleUrl
+});
+
 exports.panel = panel.add(description);
 
 // testing
-ui.root.insert(0,panel);
+// ui.root.insert(0,panel);
 
