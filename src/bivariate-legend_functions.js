@@ -35,7 +35,8 @@ function makeRow(colorRow) {
  *              under the grid. Default = 8.
  *   - yTickWidth: Integer (px). Fixed width for the y-axis tick column.
  *                 If not provided, width is estimated from label length.
- *   - yTitleWidth: Integer (px). Space reserved for the y-axis title. Default = 40.
+ *   - yLabelWidth: Integer (px). Space reserved for the y-axis title. Default = 40.
+ *    --yLabelOffsetPx: move down the y title
  *   - axisFontSize: String. Font size for axis titles (e.g. '11px').
  *   - tickFontSize: String. Font size for tick labels (e.g. '10px').
  *
@@ -54,8 +55,8 @@ function makeBivariateLegend(spec) {
   var yTickWidthAuto = Math.max(26, cellSize, maxLen * approxChar + 10);
   var yTickWidth  = spec.yTickWidth || yTickWidthAuto;
 
-  var yTitleWidth = spec.yTitleWidth || 40;   // space for y-axis title
-  var gutterLeft  = yTitleWidth + yTickWidth; // computed left gutter
+  var yLabelWidth = spec.yLabelWidth || 40;   // space for y-axis title
+  var gutterLeft  = yLabelWidth + yTickWidth; // computed left gutter
   var gridWidth   = n * cellSize;
 
   var wrap = ui.Panel({style: {padding: '6px 8px', border: '1px solid #ccc', width: 'auto'}});
@@ -99,12 +100,31 @@ function makeBivariateLegend(spec) {
   var gridPanel = ui.Panel({layout: ui.Panel.Layout.flow('vertical'), style: {margin: '0'}});
   for (var r = n - 1; r >= 0; r--) gridPanel.add(makeRow(spec.colors[r]));
 
-  // left gutter: [yTitle | yTicks]
-  var yTitleCol = ui.Panel({style: {width: yTitleWidth + 'px', margin: '0 4px 0 0'}});
-  yTitleCol.add(ui.Label(spec.yLabel || '', {fontSize: spec.axisFontSize || '11px', margin: '0'}));
+  // left gutter: [yLabel | yTicks]
+  var yLabelCol = ui.Panel({
+    layout: ui.Panel.Layout.flow('vertical'),
+    style: {width: yLabelWidth + 'px', margin: '0 4px 0 0'}
+  });
+  
+  // optional pixel offset for manual nudge
+  var yLabelOffsetPx = spec.yLabelOffsetPx || 0;
+  if (yLabelOffsetPx > 0) {
+    yLabelCol.add(ui.Panel(null, null, {height: yLabelOffsetPx + 'px'})); // spacer above
+  }
+  
+  // actual title
+  yLabelCol.add(ui.Label(spec.yLabel || '', {
+    fontSize: spec.axisFontSize || '11px',
+    textAlign: 'center',
+    margin: '0'
+  }));
+  
+  // (optional) spacer below to keep things tidy
+  yLabelCol.add(ui.Panel(null, null, {height: 0}));
+  yLabelCol.add(ui.Label(spec.yLabel || '', {fontSize: spec.axisFontSize || '11px', margin: '0'}));
 
   var leftSide = ui.Panel({layout: ui.Panel.Layout.flow('horizontal'), style: {margin: '0'}});
-  leftSide.add(yTitleCol);
+  leftSide.add(yLabelCol);
   leftSide.add(tickCol(spec.yTicks || []));
 
   var mid = ui.Panel({layout: ui.Panel.Layout.flow('horizontal'), style: {margin: '0'}});
