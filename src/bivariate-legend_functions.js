@@ -1,15 +1,5 @@
 // function for making a bivariate legend (grid)
 
-// spec = {
-//   title: 'Grazing × Fire (3×3)',
-//   n: 3,
-//   colors: [ [c11, c12, c13], [c21, c22, c23], [c31, c32, c33] ], // row-major, bottom->top
-//   xLabel: 'Grazing →',
-//   yLabel: 'Fire ↑',
-//   xTicks: ['Low','Med','High'],
-//   yTicks: ['Low','Med','High']
-// }
-
 function makeCell(hex) {
   return ui.Panel([], ui.Panel.Layout.flow('horizontal'), {
     backgroundColor: hex,
