@@ -53,6 +53,15 @@ var styleTitle =  {fontSize: '14px', padding: '0px', fontWeight: 'bold', margin:
 
 // functions --------------------------------------------------------------
 
+var legendsD = figP.legendsD; // dictionary of functions that create legends
+
+// Which legend to show for each variable key in varTypeD
+function legendFactoryFor(varName) {
+  var varType = varTypeD[varName];
+  // adjust keys to match your varTypeD keys
+  return legendsD[varType] || null; // null -> no legend
+}
+
 // add statesoutline
 // purpose--the states outline gets removed when lower map levels are removed
 // and re-added, so this adds the layer again
@@ -87,8 +96,10 @@ var updateRightMap = function(mapToChange) {
   mapToChange.layers().set(indexMain, lyr);
 };
 
-// mapToChange is the ui.Map element to add to
-// side is 'Left' or 'Right', updateFun is one of the update functions defined above
+// mapToChange is the ui.Map to add to
+// side is 'Left' or 'Right'
+// updateFun is your existing updateLeftMap / updateRightMap
+// position is 'top-left' or 'top-right'
 var addSelectors = function (mapToChange, side, updateFun, position) {
 
     var labelVar = ui.Label('Select Variable:', styleDropTitle);
@@ -104,33 +115,53 @@ var addSelectors = function (mapToChange, side, updateFun, position) {
     // between images, and set the map to update when a user 
     // makes a selection.
     
-    // modeling assumptions
+    // Variable dropdown
     var selectVar = ui.Select({
       items: Object.keys(varTypeD),
-      value: selectD['var' + side], // the default value
-      onChange: function(x) {
-        selectD['var' + side] = x;  // Update the variable selection
-        // Update the map with the new selection
-        updateFun(mapToChange);
-      },
+      value: selectD['var' + side],
       style: styleDrop
+    });
+    
+    
+    // Scenario dropdown
+    var selectScen = ui.Select({
+      items: Object.keys(scenD),
+      value: selectD['scen' + side],
+      style: styleDrop
+    });
+
+    // Legend holder (compact; won’t stretch vertically)
+    var legendHolder = ui.Panel({style: {margin: '4px 0 0 0'}});
+
+    // Build/update the legend for the given variable key
+    function updateLegendFor(varName) {
+      legendHolder.clear();
+      var factory = legendFactoryFor(varName);
+      if (factory) legendHolder.add(factory()); // factory returns a ready-made panel/widget
+    }
+    
+    // Wire up handlers
+    // variable
+    selectVar.onChange(function(x) {
+      selectD['var' + side] = x;
+      updateFun(mapToChange);          // refresh the map layer
+      updateLegendFor(x);              // refresh legend (var change ONLY)
     });
     
     // climate scenario
-    var selectScen = ui.Select({
-      items: Object.keys(scenD),
-      value: selectD['scen' + side], // the default value
-      onChange: function(x) {
-        selectD['scen' + side] = x;  // Update the variable selection
-        // Update the map with the new selection
-        updateFun(mapToChange);
-      },
-      style: styleDrop
+    selectScen.onChange(function(x) {
+      selectD['scen' + side] = x;
+      updateFun(mapToChange);          // refresh the map layer
+      // intentionally do NOT touch the legend here
     });
+    
+    // Initial legend render (based on initial var selection)
+    updateLegendFor(selectD['var' + side]);
     
     var controlPanel =
         ui.Panel({
-            widgets: [labelVar, labelVar2, selectVar, labelScen, selectScen],
+            widgets: [labelVar, labelVar2, selectVar, labelScen, selectScen,
+            legendHolder],
             style: {
                 position: position,
                 padding: '2px',
@@ -214,6 +245,7 @@ var backgroundCheckbox = figF.createBackgroundCheckbox2Maps({
 // add legends --------------------------------------------------------
 // and checkboxes
 
+/*
 var legendsPanel = ui.Panel({widgets: [backgroundCheckbox]});
 // put checkbox for backgroun here when that's created
 
@@ -224,6 +256,7 @@ var legendsTitle = ui.Panel({widgets: [
 legendsPanel.add(legendsTitle);
 legendsPanel.add(figP.legends);
 ui.root.insert(1,legendsPanel);
+*/
 
 
 // usage ------------------------------------------------------------------------
