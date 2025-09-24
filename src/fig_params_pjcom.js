@@ -100,14 +100,14 @@ var colsCsBp = [
 visD.cs_bp_biclass = {min: 1, max: 9, palette: colsCsBp};
 
 var labelsClimAdap = [
-  'category A', // 1
-  'category B', // 2
-  'category C', // 3
-  'category D', // 4
-  'category E', // 5
-  'category F', // 6
-  'category G', // 7
-  'category H'  // 8
+  'A', // 1
+  'B', // 2
+  'C', // 3
+  'D', // 4
+  'E', // 5
+  'F', // 6
+  'G', // 7
+  'H'  // 8
 ];
 
 var colsClimAdap = [
@@ -127,22 +127,81 @@ exports.visD = visD;
 // legends ---------------------------------------------------------------------------------
 
 var legendsD = {};
-var labelsCsHcfs = [
-  'high CS & high HCFS',   // 1 
-  'high CS & low HCFS',    // 2
-  'high CS & medium HCFS', // 3
-  'low CS & high HCFS',    // 4
-  'low CS & low HCFS',     // 5
-  'low CS & medium HCFS',  // 6
-  'medium CS & high HCFS', // 7
-  'medium CS & low HCFS',  // 8
-  'medium CS & medium HCFS'// 9
-];
+
+// styles for legend elements
+var styleLegendTitle = {
+    fontWeight: 'bold',
+    fontSize: '11px',
+    margin: '20px 0px 4px 0px',
+    padding: '0',
+    whiteSpace: 'pre-wrap',
+    textAlign: 'center'
+    };
+var legendPanelArgs = {style: {margin: '8px 0'}};
+
+legendsD.cs = function() {
+  var panel = ui.Panel(legendPanelArgs);
+  return figF.makeVisParamsRampLegend2({
+    existing_panel: panel, 
+    visParams: visD.cs, 
+    title: 'Community Suitability', 
+    styleLegendTitle: styleLegendTitle
+  });
+};
+
+legendsD.hcfs = function() {
+  var panel = ui.Panel(legendPanelArgs);
+  return figF.makeVisParamsRampLegend2({
+    existing_panel: panel, 
+    visParams: visD.hcfs, 
+    title: 'Historic Contribution to Future Suitability \n(HCFS, a measure of refugia potential)', 
+    styleLegendTitle: styleLegendTitle
+  });
+};
+
+legendsD.cs_mog_biclass = function() {
+  var c = colsCsMog;
+  return bivF.makeBivariateLegend({
+      n: 3,
+      // bottom row, then middle, then top
+      colors: [
+        [c[4], c[7], c[1]], // bottom row (left to right)
+        [c[5], c[8], c[2]], 
+        [c[3], c[6], c[0]] // top row
+      ],
+      xLabel: 'Community Suitability',
+      yLabel: 'PJ MOG (area)',
+      yLabelOffsetPx: 15,
+      yLabelWidth: 55,
+      xTicks: ['Low','Med','High'],
+      yTicks: ['Low','Med','High'],
+      yTickWidth: 25
+  });
+};
+
+legendsD.cs_bp_biclass = function() {
+  var c = colsCsBp;
+  return bivF.makeBivariateLegend({
+      n: 3,
+      // bottom row, then middle, then top
+      colors: [
+        [c[4], c[7], c[1]], // bottom row (left to right)
+        [c[5], c[8], c[2]], 
+        [c[3], c[6], c[0]] // top row
+      ],
+      xLabel: 'Community Suitability',
+      yLabel: 'Burn probability',
+      yLabelOffsetPx: 15,
+      yLabelWidth: 55,
+      xTicks: ['Low','Med','High'],
+      yTicks: ['Low','Med','High'],
+      yTickWidth: 25
+  });
+};
 
 legendsD.cs_hcfs_biclass = function() {
   var c = colsCsHcfs;
   return bivF.makeBivariateLegend({
-      title: '',
       n: 3,
       // bottom row, then middle, then top
       colors: [
@@ -159,72 +218,25 @@ legendsD.cs_hcfs_biclass = function() {
   });
 };
 
-
-var dummy  = ui.Panel({style: {margin: '8px 0'}});
-dummy.add(legendsD.cs_hcfs_biclass());
-ui.root.insert(0, dummy);
-
-
-// styles for legend elements
-var styleLegendTitle = {
-    fontWeight: 'bold',
-    fontSize: '11px',
-    margin: '20px 0px 4px 0px',
-    padding: '0'
-    };
-
-
-// set position of panel
-var legends = ui.Panel({
-  style: {
-    position: 'bottom-left',
-    padding: '4px'
-  }
-});
- /*
-// suitability
-// continue here
-var legends = figF.makeVisParamsRampLegend2({
-  existing_panel: legends, 
-  visParams: visCurSuit, 
-  title: 'Suitability', 
-  styleLegendTitle: styleLegendTitle
-});
-
-// change in suitability
-
-var legends = figF.makeVisParamsRampLegend2({
-  existing_panel: legends, 
-  visParams: visDeltaSuit, 
-  title: 'Change in suitability', 
-  styleLegendTitle: styleLegendTitle
-});
-// robust change (categorical)
-
-// reorder legend to match fig 4 in Noel et al. 
-var colsDeltaRobustReorder = labelOrder.map(function(i) {
-  return colsDeltaRobust[i];
-});
-
-var labelsDeltaRobustReorder = labelOrder.map(function(i) {
-  return labelsDeltaRobust[i];
-});
-
-var legends = figF.makeRowLegend(
-  legends, 
-  colsDeltaRobustReorder, 
-  labelsDeltaRobustReorder, 
-  'Change in suitability (category)', 
-  styleLegendTitle
+legendsD.clim_adap_category = function() {
+  var panel = ui.Panel(legendPanelArgs);
+  return figF.makeRowLegend(
+    panel, 
+    colsClimAdap, 
+    labelsClimAdap, 
+    'Climate Adaptation\nCategory\n(see framework flowchart)', 
+    styleLegendTitle
   );
+};
 
+// dictionary of functions that create legends
+exports.legendsD = legendsD; 
+
+// for testing
+
+/*
+var dummy  = ui.Panel({style: {margin: '8px 0'}});
+dummy.add(legendsD.cs_bp_biclass());
+ui.root.insert(0, dummy);
 */
-
-exports.legends = legends; 
-
-
-// testing
-// Map.add(legends);
-
-
 
