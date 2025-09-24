@@ -47,6 +47,7 @@ exports.mount = function(opts) {
   var large = (opts.large || { panelW: 980, imgW: 900, imgH: 650 });
   var hires = (opts.hiresDim || 2400);
   var start = (opts.start || 'small');  // 'small' | 'large'
+  var showLink = (opts.showLink !== false);
   var headerStyle = opts.headerStyle || {fontSize: '15px', fontWeight: 'bold', margin: '0 0 6px 0'};
   var linkStyle   = opts.linkStyle   || {fontSize: '11px', color: 'blue', textDecoration: 'underline', margin: '6px 0 0 0'};
   var borderOn    = !!opts.border;
@@ -81,6 +82,10 @@ exports.mount = function(opts) {
   if (opts.headerText) container.add(ui.Label(opts.headerText, headerStyle));
   container.add(thumb);
 
+  if (showLink) {
+    var fullUrl = logo.getThumbURL({dimensions: Math.max(hires * 1.5, 3600), format: 'png'});
+    container.add(ui.Label({ value: 'Open full-size image in new tab', targetUrl: fullUrl, style: linkStyle }));
+  }
 
   // initialize size
   setSize(start === 'large' ? large : small);
