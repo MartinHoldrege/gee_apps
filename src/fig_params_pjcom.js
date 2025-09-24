@@ -9,7 +9,7 @@
 // dependencies --------------------------------------------------------------------------
 
 var figF = require("users/MartinHoldrege/gee_apps:src/fig_functions.js");
-
+var bivF = require("users/MartinHoldrege/gee_apps:src/bivariate-legend_functions.js");
 // Get a palette: a list of hex strings
 var palettes = require('users/gena/packages:palettes');
 
@@ -125,6 +125,44 @@ visD.clim_adap_category = {min: 1, max: 8, palette: colsClimAdap};
 exports.visD = visD; 
 
 // legends ---------------------------------------------------------------------------------
+
+var legendsD = {};
+var labelsCsHcfs = [
+  'high CS & high HCFS',   // 1 
+  'high CS & low HCFS',    // 2
+  'high CS & medium HCFS', // 3
+  'low CS & high HCFS',    // 4
+  'low CS & low HCFS',     // 5
+  'low CS & medium HCFS',  // 6
+  'medium CS & high HCFS', // 7
+  'medium CS & low HCFS',  // 8
+  'medium CS & medium HCFS'// 9
+];
+
+legendsD.cs_hcfs_biclass = function() {
+  var c = colsCsHcfs;
+  return bivF.makeBivariateLegend({
+      title: '',
+      n: 3,
+      // bottom row, then middle, then top
+      colors: [
+        [c[4], c[7], c[1]], // bottom row (left to right)
+        [c[5], c[8], c[2]], 
+        [c[3], c[6], c[0]] // top row
+      ],
+      xLabel: 'Community Suitability',
+      yLabel: 'HCFS',
+      yLabelOffsetPx: 25,
+      xTicks: ['Low','Med','High'],
+      yTicks: ['Low','Med','High'],
+      yTickWidth: 25
+  });
+};
+
+
+var dummy  = ui.Panel({style: {margin: '8px 0'}});
+dummy.add(legendsD.cs_hcfs_biclass());
+ui.root.insert(0, dummy);
 
 
 // styles for legend elements
