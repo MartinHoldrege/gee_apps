@@ -177,15 +177,13 @@ styleLegendTitle) {
     style: {stretch: 'horizontal', maxWidth: '140px', padding: '0px 0px 0px 0px'}
   });
   
+  var styleLegendTitleTmp = styleLegendTitle;
+  styleLegendTitleTmp.width = '128px'; // match tuhmbnail width.
   var new_panel = existing_panel
   // adding a title
-  .add(ui.Label({
-    value: title,
-    style: Object.assign({}, styleLegendTitle, {
-      width: '128px',        // match the thumbnail width
-      whiteSpace: 'pre-wrap',// wrap long text (and honor \n)
-      textAlign: 'center'
-    })
+    .add(ui.Label({
+      value: title,
+      style: styleLegendTitleTmp
   }))
     .add(panel2)
     .add(thumb);
