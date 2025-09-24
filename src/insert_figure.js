@@ -77,8 +77,8 @@ exports.mount = function(opts) {
   var collapseBtn = ui.Button('Collapse figure', function() { setSize(small);   });
 
   // ---- mount into the container ----
-  container.add(ui.Panel([expandBtn, collapseBtn], ui.Panel.Layout.Flow('horizontal')));
   if (opts.headerText) container.add(ui.Label(opts.headerText, headerStyle));
+  container.add(ui.Panel([expandBtn, collapseBtn], ui.Panel.Layout.Flow('horizontal')));
   container.add(thumb);
 
   // initialize size
