@@ -121,7 +121,7 @@ function makeBivariateLegend(spec) {
   
   // (optional) spacer below to keep things tidy
   yLabelCol.add(ui.Panel(null, null, {height: 0}));
-  yLabelCol.add(ui.Label(spec.yLabel || '', {fontSize: spec.axisFontSize || '11px', margin: '0'}));
+  
 
   var leftSide = ui.Panel({layout: ui.Panel.Layout.flow('horizontal'), style: {margin: '0'}});
   leftSide.add(yLabelCol);
