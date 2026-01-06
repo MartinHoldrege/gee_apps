@@ -53,6 +53,15 @@ var styleTitle =  {fontSize: '14px', padding: '0px', fontWeight: 'bold', margin:
 
 // functions --------------------------------------------------------------
 
+var legendsD = figP.legendsD; // dictionary of functions that create legends
+
+// Which legend to show for each variable key in varTypeD
+function legendFactoryFor(varName) {
+  var varType = varTypeD[varName];
+  // adjust keys to match your varTypeD keys
+  return legendsD[varType] || null; // null -> no legend
+}
+
 // add statesoutline
 // purpose--the states outline gets removed when lower map levels are removed
 // and re-added, so this adds the layer again
@@ -87,9 +96,12 @@ var updateRightMap = function(mapToChange) {
   mapToChange.layers().set(indexMain, lyr);
 };
 
-// mapToChange is the ui.Map element to add to
-// side is 'Left' or 'Right', updateFun is one of the update functions defined above
-var addSelectors = function (mapToChange, side, updateFun, position) {
+// mapToChange is the ui.Map to add to
+// side is 'Left' or 'Right'
+// updateFun is your existing updateLeftMap / updateRightMap
+// position is 'top-left' or 'top-right'
+// extraWidgets is list of extra widgets that can be added
+var addSelectors = function (mapToChange, side, updateFun, position, extraWidgets) {
 
     var labelVar = ui.Label('Select Variable:', styleDropTitle);
     var labelScen = ui.Label("Select Climate Scenario:", styleDropTitle);
@@ -104,33 +116,57 @@ var addSelectors = function (mapToChange, side, updateFun, position) {
     // between images, and set the map to update when a user 
     // makes a selection.
     
-    // modeling assumptions
+    // Variable dropdown
     var selectVar = ui.Select({
       items: Object.keys(varTypeD),
-      value: selectD['var' + side], // the default value
-      onChange: function(x) {
-        selectD['var' + side] = x;  // Update the variable selection
-        // Update the map with the new selection
-        updateFun(mapToChange);
-      },
+      value: selectD['var' + side],
       style: styleDrop
+    });
+    
+    
+    // Scenario dropdown
+    var selectScen = ui.Select({
+      items: Object.keys(scenD),
+      value: selectD['scen' + side],
+      style: styleDrop
+    });
+
+    // Legend holder (compact; won’t stretch vertically)
+    var legendHolder = ui.Panel({style: {margin: '4px 0 0 0'}});
+
+    // Build/update the legend for the given variable key
+    function updateLegendFor(varName) {
+      legendHolder.clear();
+      var factory = legendFactoryFor(varName);
+      if (factory) legendHolder.add(factory()); // factory returns a ready-made panel/widget
+    }
+    
+    // Wire up handlers
+    // variable
+    selectVar.onChange(function(x) {
+      selectD['var' + side] = x;
+      updateFun(mapToChange);          // refresh the map layer
+      updateLegendFor(x);              // refresh legend (var change ONLY)
     });
     
     // climate scenario
-    var selectScen = ui.Select({
-      items: Object.keys(scenD),
-      value: selectD['scen' + side], // the default value
-      onChange: function(x) {
-        selectD['scen' + side] = x;  // Update the variable selection
-        // Update the map with the new selection
-        updateFun(mapToChange);
-      },
-      style: styleDrop
+    selectScen.onChange(function(x) {
+      selectD['scen' + side] = x;
+      updateFun(mapToChange);          // refresh the map layer
+      // intentionally do NOT touch the legend here
     });
+    
+    // Initial legend render (based on initial var selection)
+    updateLegendFor(selectD['var' + side]);
+    
+      // Build widget list
+    var widgets = [labelVar, labelVar2, selectVar, labelScen, selectScen];
+    if (extraWidgets && extraWidgets.length) widgets = widgets.concat(extraWidgets);
+    widgets.push(legendHolder);
     
     var controlPanel =
         ui.Panel({
-            widgets: [labelVar, labelVar2, selectVar, labelScen, selectScen],
+            widgets: widgets,
             style: {
                 position: position,
                 padding: '2px',
@@ -153,9 +189,27 @@ leftMap.centerObject(ee.Image(load.path + 'pj_overlay_fullwest_numeric_layers'),
 var rightMap = ui.Map();
 rightMap.setControlVisibility(true);
 
+// background/states outline functionality ----------------------------
+
+
+// 4th layer: Add the states outline layer 
+leftMap.layers().set(indexStates, figF.createStatesLayer()); //  on top of ther layers
+rightMap.layers().set(indexStates, figF.createStatesLayer()); //  on top of ther layers
+
+// create checkboxes --------------------------------------------------
+
+var backgroundCheckbox = figF.createBackgroundCheckbox2Maps({
+  mapToChange1: leftMap,
+  mapToChange2: rightMap,
+  index1: indexBackground,
+  index2: indexStates,
+  dict: selectD
+});
+
+// add selectors ---------------------------------------------------------
 
 // add selectors to the maps
-addSelectors(leftMap, 'Left', updateLeftMap, 'top-left');
+addSelectors(leftMap,  'Left',  updateLeftMap,  'top-left',  [backgroundCheckbox]);
 addSelectors(rightMap, 'Right', updateRightMap, 'top-right');
 
 
@@ -194,41 +248,10 @@ updateRightMap(rightMap);
 
 ui.root.insert(0,descript.panel);
 
-// background/states outline functionality ----------------------------
-
-
-// 4th layer: Add the states outline layer 
-leftMap.layers().set(indexStates, figF.createStatesLayer()); //  on top of ther layers
-rightMap.layers().set(indexStates, figF.createStatesLayer()); //  on top of ther layers
-
-// create checboxes --------------------------------------------------
-
-var backgroundCheckbox = figF.createBackgroundCheckbox2Maps({
-  mapToChange1: leftMap,
-  mapToChange2: rightMap,
-  index1: indexBackground,
-  index2: indexStates,
-  dict: selectD
-});
-
-// add legends --------------------------------------------------------
-// and checkboxes
-
-var legendsPanel = ui.Panel({widgets: [backgroundCheckbox]});
-// put checkbox for backgroun here when that's created
-
-
-var legendsTitle = ui.Panel({widgets: [
-  ui.Label('Legends:', {fontSize: '14px', 
-    fontWeight: 'bold', padding: '0px', margin: '10px 4px 0px 4px'})]});
-legendsPanel.add(legendsTitle);
-legendsPanel.add(figP.legends);
-ui.root.insert(1,legendsPanel);
-
 
 // usage ------------------------------------------------------------------------
 // Track approximate visits (one ping per load, deduped by 20 min)
-// usage.initVisit(usageAppName, usageSuffix);
+usage.initVisit(usageAppName, usageSuffix);
 
 
 

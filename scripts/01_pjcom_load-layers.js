@@ -40,7 +40,7 @@ var varTypeD = {
 var reverseVarTypeD = f.reverseDictionary(varTypeD);
 
 // variables that don't have values for current climate conditions (future only)
-var varFutOnly = ['hcfs', 'cs_hcfs_biclass', 'cs_bp_biclass', 'clim_adap_category'];
+var varFutOnly = ['hcfs', 'cs_hcfs_biclass', 'clim_adap_category'];
 
 // load functions ------------------------------------------------------------
 
