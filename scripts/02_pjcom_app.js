@@ -249,27 +249,9 @@ updateRightMap(rightMap);
 ui.root.insert(0,descript.panel);
 
 
-
-// add legends --------------------------------------------------------
-// and checkboxes
-
-/*
-var legendsPanel = ui.Panel({widgets: [backgroundCheckbox]});
-// put checkbox for backgroun here when that's created
-
-
-var legendsTitle = ui.Panel({widgets: [
-  ui.Label('Legends:', {fontSize: '14px', 
-    fontWeight: 'bold', padding: '0px', margin: '10px 4px 0px 4px'})]});
-legendsPanel.add(legendsTitle);
-legendsPanel.add(figP.legends);
-ui.root.insert(1,legendsPanel);
-*/
-
-
 // usage ------------------------------------------------------------------------
 // Track approximate visits (one ping per load, deduped by 20 min)
-// usage.initVisit(usageAppName, usageSuffix);
+usage.initVisit(usageAppName, usageSuffix);
 
 
 
