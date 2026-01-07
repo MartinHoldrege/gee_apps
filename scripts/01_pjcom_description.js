@@ -65,7 +65,7 @@ var par2b =    ui.Label({
 
 var par3a = ui.Label({
     value: 'Further details about the research that developed these projections' + 
-    ' are available in Noel et al. (2025)',
+    ' are available in Noel et al. (2025a)',
     style: f.updateDict(styleText, 'margin', marginNoB), // no bottom margin
   });
 
@@ -81,8 +81,8 @@ var par3b = ui.Label({
   });
   
 var par3bLink = ui.Label({
-  value: '(https://doi.org/10.1016/j.foreco.2025.123075).',
-  targetUrl: 'https://doi.org/10.1016/j.foreco.2025.123075',
+  value: '(https://doi.org/10.1016/j.rama.2024.09.002).',
+  targetUrl: 'https://doi.org/10.1016/j.rama.2024.09.002',
   style: f.updateDict(styleUrl, 'margin', marginNoT)
 });
   
