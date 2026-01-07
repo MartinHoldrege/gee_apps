@@ -83,7 +83,7 @@ var par3b = ui.Label({
 var par3bLink = ui.Label({
   value: '(https://doi.org/10.1016/j.foreco.2025.123075).',
   targetUrl: 'https://doi.org/10.1016/j.foreco.2025.123075',
-  style: f.updateDict(styleUrl, 'margin', marginNoB)
+  style: f.updateDict(styleUrl, 'margin', marginNoT)
 });
   
 var par4 = ui.Label({
