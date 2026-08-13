@@ -8,7 +8,7 @@
  * https://doi.org/10.1016/j.rama.2024.09.002
  * Underlying data: https://doi.org/10.5066/P13BZMAT
  *
- * This script is meant to illustraight how the files can be read it. It shows
+ * This script is meant to illustrate how the files can be read it. It shows
  * one species (Pinus edulis) as an example; swap in any asset path below.
  *
  * *******************************************************/
