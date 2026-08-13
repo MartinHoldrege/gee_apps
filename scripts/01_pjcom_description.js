@@ -49,15 +49,7 @@ var panel = ui.Panel({
 // text for the main panel
 
 // first paragraph
-var par1 = 'This app visualizes current and projected future community suitability for pinyon and ' +
-"juniper tree species of the western US. Projections of community suitability were calculated " + 
-"by combining individual species' suitability projections from Noel et al. (2024), using a " + 
-"distance-weighted method. The suitability projections are at a 1 km grid cell size, and " + 
-"are additionally assessed against data representing other management priorities, including " + 
-"locations of mature and old-growth (MOG) woodlands, burn probability, and a metric of potential " + 
-"refugia (calculated from our community suitability data). We compare these different  data to " + 
-"identify valuable/vulnerable locations on the landscape that may benefit from similar management " + 
-"actions, and to further inform conservation efforts in PJ woodlands.";
+var par1 = "This app visualizes current and projected future community suitability for pinyon and juniper tree species of the western US. Projections of community suitability were calculated by combining individual species' suitability projections from Noel et al. (2025b), using a distance-weighted method. The suitability projections are at a 1 km grid cell size, and are additionally assessed against data representing other management priorities, including locations of mature and old-growth (MOG) woodlands, burn probability, and a metric of potential refugia (calculated from our community suitability data). We compare these different  data to identify valuable/vulnerable locations on the landscape that may benefit from similar management actions, and to further inform conservation efforts in PJ woodlands.";
 
 // 2nd paragraph
 var par2a =    ui.Label({
@@ -73,15 +65,26 @@ var par2b =    ui.Label({
 
 var par3a = ui.Label({
     value: 'Further details about the research that developed these projections' + 
-    ' are available in Noel et al. (2025)',
+    ' are available in Noel et al. (2025a)',
     style: f.updateDict(styleText, 'margin', marginNoB), // no bottom margin
   });
 
 var remLink = ui.Label({
     value: '(https://doi.org/10.1016/j.foreco.2025.123075).',
     targetUrl: 'https://doi.org/10.1016/j.foreco.2025.123075',
-    style: f.updateDict(styleUrl, 'margin', marginNoT)
+    style: styleUrl
   });
+  
+var par3b = ui.Label({
+    value: 'Individual tree species projections can be found in Noel et al. (2025b)',
+    style: f.updateDict(styleText, 'margin', marginNoB), // no bottom margin
+  });
+  
+var par3bLink = ui.Label({
+  value: '(https://doi.org/10.1016/j.rama.2024.09.002).',
+  targetUrl: 'https://doi.org/10.1016/j.rama.2024.09.002',
+  style: f.updateDict(styleUrl, 'margin', marginNoT)
+});
   
 var par4 = ui.Label({
     value: 'For more research on climate adaptation in dryland ecosystems, visit',
@@ -152,6 +155,7 @@ var description = ui.Panel([
   }),
   par2a, par2b,
   par3a, remLink, 
+  par3b, par3bLink,
   par4, detLink,
   figureSlot,
   ui.Label({
