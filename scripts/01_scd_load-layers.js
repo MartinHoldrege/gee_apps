@@ -98,7 +98,8 @@ var loadRgb = function(nameRun, nameScen){
     var d = lyr.main({
       root: root,
       epoch: epoch,
-      RCP: RCP
+      RCP: RCP,
+      driversOnly: true
     });
   
     var diffRedImg2 = ee.Image(d.get('diffRed2Img'));
