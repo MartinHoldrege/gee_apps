@@ -17,36 +17,15 @@ var f = require('users/MartinHoldrege/gee_apps:src/general_functions.js');
 var SEI = require("users/MartinHoldrege/SEI:src/SEIModule.js");
 var figP = require("users/MartinHoldrege/gee_apps:src/fig_params_scd.js");
 
-// function for returning dictionaries of layers
-// used here for the rgb layers
-var lyr = require("users/MartinHoldrege/SEI:scripts/05_lyrs_for_apps.js");
-
 // where the data layers  from the data_publication live
 // these are the exact same layers as on science base
 var path = SEI.path;
 var pathPub = path + 'data_publication2/';
-var pathProducts = path + 'vsw4-3' + '/products/';
+// 'drivers of change' images, created in SEI/scripts/06_exports_for_scd-app.js (not part of the data publication)
+var pathDrivers = 'users/MartinHoldrege/SEI/scd_app_drivers/';
 
-// this is where the data wrangling occurs
-// contains one main function
-// note--using this for layers where we don't have an asset
-// of the layer alread, (this creates some layers on the fly,
-// so will render more slowly)
-var lyrsF = require("users/MartinHoldrege/SEI:scripts/05_lyrs_for_apps.js").main;
-
-var resolution = 90;
-var v = 'vsw4-3-4';
 // helper dictionaries -----------------------------------------------------------
 // for various 'lookup' tasks
-
-// names of the different types of runs
-var runD = {
-  'Default': 'fire1_eind1_c4grass1_co20_2311',
-  'CO2Fert': 'fire1_eind1_c4grass1_co21_2311',
-  'NoC4Exp': 'fire1_eind1_c4grass0_co20_2311',
-  'NoFire' : 'fire0_eind1_c4grass1_co20'
-};
-
 
 // scenarios
 var scenD = {
@@ -63,51 +42,6 @@ Object.keys(scenD2).forEach(function(key) { // iteration over the bands in each 
     scenD2[key] = scenD[key].replace('2030', '2031').replace('2070', '2071');
   });
 
-
-// add numGCM good to dictionary -----------------------------------------------------
-
-// agreement on change in SEI class (i.e. type of map shown in fig 2 of Holdrege et al. 2024)
-var loadNumAgree =  function(nameRun, nameScen) {
-  var image = ee.Image(pathProducts + v + '_numGcmGood_' + resolution + '_' + runD[nameRun] + '_mode')
-    .select('numGcmGood_' + scenD[nameScen]);
-
-  var imageName = 'gcmAgree_' + nameRun + '_' + scenD2[nameScen];
-  return ui.Map.Layer(image, figP.visNumGcm, imageName);
-};
-
-// add RGB layer to dictionary ----------------------------------------------------------
-
-// contributions by each Q compontent to changes 
-
-var qBands = ['Q1raw', 'Q2raw', 'Q3raw'];
-
-
-// R = sage, G = perennials, B = annuals
-var visRgb = {
-  bands: qBands,
-  min: 0,
-  max: 1
-};
-
-var loadRgb = function(nameRun, nameScen){
-    var root =  runD[nameRun] + '_';
-    var scen = scenD[nameScen];
-    var RCP = scen.match('RCP[0-9]{2}')[0];
-    var epoch = scen.match('[0-9]{4}-[0-9]{4}$')[0];
-    
-    var d = lyr.main({
-      root: root,
-      epoch: epoch,
-      RCP: RCP
-    });
-  
-    var diffRedImg2 = ee.Image(d.get('diffRed2Img'));
-    var image = ee.Image(d.get('qPropMed2'))
-    // areas with < 0.01 delta sei are shown as grey
-      .where(diffRedImg2.select('Q5s_median').abs().lt(0.01), 211/255);
-    var imageName = 'rgb_' + nameRun + '_' + scenD2[nameScen];
-    return ui.Map.Layer(image, visRgb, imageName);
-};
 
 // load historical layers ------------------------------------------------------------------
 
@@ -145,16 +79,54 @@ var histNamesD = {
 };
 
 
+// agreement among GCMs -------------------------------------------------------------------
+// i.e. type of map shown in fig 2 of Holdrege et al. 2024
+
+// Calculated from the published low, median and high SEI (2nd lowest, median and 2nd
+// highest of 13 GCMs). The number of these where the class is stable (or improved) gives:
+// 3: robust stable, 2: non-robust stable, 1: non-robust loss, 0: robust loss
+// Output values: 1-4 for current CSA, 5-8 for current GOA, 9 for current ORA
+var loadNumAgree = function(nameRun, nameScen) {
+  var c3Hist = histSEI.select('Q5sc3');
+  var c3Fut = SEI.seiToC3(getFutSEIAll(nameRun, nameScen)); // low, high, median
+  var numStable = c3Fut.lte(c3Hist).reduce(ee.Reducer.sum());
+  
+  var image = ee.Image(4).subtract(numStable)
+    .add(c3Hist.eq(2).multiply(4))
+    .where(c3Hist.eq(3), 9);
+    
+  var imageName = 'gcmAgree_' + nameRun + '_' + scenD2[nameScen];
+  return ui.Map.Layer(image, figP.visNumGcm, imageName);
+};
+
+// drivers of change in SEI ---------------------------------------------------------------
+// contributions of each Q component to the change (R = sage, G = perennials, B = annuals),
+// areas with < 0.01 change in SEI are grey
+
+var visRgb = {
+  bands: ['Q1raw', 'Q2raw', 'Q3raw'],
+  min: 0,
+  max: 255 // images are stored as bytes
+};
+
+var loadRgb = function(nameRun, nameScen) {
+  var name = nameRun + '_' + scenD2[nameScen];
+  var image = ee.Image(pathDrivers + 'drivers_' + name);
+  return ui.Map.Layer(image, visRgb, 'rgb_' + name);
+};
+
 // Change in SEI ---------------------------------------------------------------------------
 // absolute change in SEI relative to historical
 
-var getFutSEI = function(nameRun, nameScen) {
+// low, high and median (across GCMs) future SEI
+var getFutSEIAll = function(nameRun, nameScen) {
   var pathImage = pathPub + 'SEI_' + nameRun + '_' + scenD2[nameScen];
-  var futSEI = ee.Image(pathImage)
-    .rename(['SEI_low', 'SEI_high', 'SEI_median'])
-    .select('SEI_median');
-    
-  return futSEI;
+  return ee.Image(pathImage)
+    .rename(['SEI_low', 'SEI_high', 'SEI_median']);
+};
+
+var getFutSEI = function(nameRun, nameScen) {
+  return getFutSEIAll(nameRun, nameScen).select('SEI_median');
 };
 
 var loadSEIClass = function(nameRun, nameScen) {
