@@ -10,3 +10,5 @@ Please contact me (martinholdrege 'at' gmail.com) if you have any questions.
 [Visualize projections of ecological Resistance and Resilience](https://ee-martinholdrege.projects.earthengine.app/view/futurerr)
 
 [Visualize projections of Pinyon-Juniper species distributions](https://ee-martinholdrege.projects.earthengine.app/view/futurepj)
+
+[Visualize current and projected future suitability for Pinyon-Juniper tree communities](https://ee-martinholdrege.projects.earthengine.app/view/futurepjcom)
