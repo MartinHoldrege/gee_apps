@@ -22,7 +22,7 @@ var figP = require("users/MartinHoldrege/gee_apps:src/fig_params_scd.js");
 var path = SEI.path;
 var pathPub = path + 'data_publication2/';
 // 'drivers of change' images, created in SEI/scripts/06_exports_for_scd-app.js (not part of the data publication)
-var pathDrivers = 'users/MartinHoldrege/SEI/scd_app_drivers/';
+var pathDrivers = 'projects/ee-martinholdrege/assets/SEI/scd_app_drivers/';
 
 // helper dictionaries -----------------------------------------------------------
 // for various 'lookup' tasks
